@@ -26,6 +26,14 @@ input,select{width:100%;font:inherit;font-size:16px;padding:10px;border-radius:8
 #buzz.ans{background:#16817b;border-color:#9fd8d2}
 #buzz.locked,#buzz.pen{background:#5a2330;border-color:#ff7b7b}
 #msg{text-align:center;font-size:18px;font-weight:700;min-height:26px}
+#order{margin:12px auto 0;max-width:420px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;font-size:14px}
+#order .t{width:100%;text-align:center;color:#9fd8d2;font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}
+#order .oi{background:#1b2a55;border:1px solid #2e4380;border-radius:99px;padding:3px 10px;color:#e6ecfb}
+#order .oi b{color:#f4c552;margin-right:4px}
+#order .oi.me{border-color:#f4c552;font-weight:700}
+#order .oi.ans{background:#16817b;border-color:#9fd8d2;color:#fff;font-weight:700}
+#order .oi.out{opacity:.55;text-decoration:line-through}
+#order .oi.late{opacity:.45}
 #info{text-align:center;margin-top:6px}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#ff7b7b;margin-right:6px;vertical-align:middle}
 .dot.on{background:#7be0a2}
@@ -49,6 +57,7 @@ input,select{width:100%;font:inherit;font-size:16px;padding:10px;border-radius:8
   <div id="team"></div><div id="match"></div>
   <button id="buzz">WAIT</button>
   <div id="msg"></div>
+  <div id="order"></div>
   <div id="info" class="mut"><span class="dot" id="cdot"></span><span id="ctext">Connecting…</span></div>
   <div id="hint" class="mut">Tap the button or press the <b>Space bar</b>. Buzz only after the host finishes reading – pressing early locks you out for half a second.</div>
   <button class="btn sec" id="leave">Change team</button>
@@ -157,9 +166,14 @@ function render(){if(!teamKey)return;const t=teams[teamKey]||{};$('#team').textC
  const ph=phase(),b=$('#buzz');b.className=({open:'open',buzzed:'buzzed',ans:'ans',locked:'locked',pen:'pen'})[ph]||'';
  b.textContent=({open:'BUZZ!',buzzed:'BUZZED',ans:'ANSWER!',locked:'LOCKED',pen:'TOO EARLY',idle:'WAIT',wait:'WAIT'})[ph];
  let m='';if(ph==='idle')m=st&&st.match?'Your team is not playing in this match.':'Waiting for the host…';
- else if(ph==='buzzed'){const q=(st.queue||[]),i=q.indexOf(teamKey);m=i>=0?`You buzzed – position ${i+1}`:'Buzz received…'}
+ else if(ph==='buzzed'){const q=(st.queue||[]),i=q.indexOf(teamKey);m=i<0?'Buzz received…':(st.max&&i>=st.max)?`Position ${i+1} – only the first ${st.max} teams can answer this clue`:`You buzzed – position ${i+1}`}
  else if(ph==='ans')m='Your team has the floor – unmute and answer!';else if(ph==='locked')m='Locked out on this clue.';else if(ph==='pen')m='Too early – wait for the host to finish reading.';else if(ph==='open')m='Buzzers are open';else if(ph==='wait'&&st.answering)m='Another team is answering…';else if(ph==='wait')m='Wait for the host to open the buzzers.';
- $('#msg').textContent=m;$('#cdot').className='dot'+(connected?' on':'');$('#ctext').textContent=connected?'Connected':'Reconnecting…'}
+ $('#msg').textContent=m;renderOrder();$('#cdot').className='dot'+(connected?' on':'');$('#ctext').textContent=connected?'Connected':'Reconnecting…'}
+function renderOrder(){const o=$('#order');const q=(st&&st.queue)||[];if(!q.length||!st.active){o.innerHTML='';return}
+ const mx=st.max||0,lim=mx?mx+3:8;
+ o.innerHTML='<div class="t">Buzz order</div>'+q.slice(0,lim).map((k,j)=>{const t=teams[k]||{};const nm=String(t.name||'?').split(' – ')[0];
+  const c=[k===teamKey?'me':'',st.answering===k?'ans':(st.locked&&st.locked[k])?'out':(mx&&j>=mx)?'late':''].join(' ');
+  return`<span class="oi ${c}"><b>${j+1}</b>${esc(nm)}${(st.locked&&st.locked[k])?' ✗':''}</span>`}).join('')+(q.length>lim?`<span class="oi late">+${q.length-lim} more</span>`:'')}
 async function buzz(){if(!teamKey||!st)return;const now=Date.now(),ph=phase();
  if(!st.active||!st.active[teamKey]||st.answering||(st.locked&&st.locked[teamKey])||!st.allowed||!st.allowed[teamKey])return;
  if(mySeq===st.seq)return;
