@@ -51,7 +51,7 @@ input,select{width:100%;font:inherit;font-size:16px;padding:10px;border-radius:8
   <label for="dev">This device (optional)</label><input id="dev" placeholder="e.g. Rafi's laptop" maxlength="30">
   <button class="btn" id="go2">Join</button></div>
   <div class="err" id="jerr"></div>
-  <p class="mut">Use one device per team for buzzing. Keep this page open during the whole match.</p>
+  <p class="mut">Each team member may join on their own phone. Keep this page open during the whole match.</p>
  </div>
  <div id="play" style="display:none;width:100%;max-width:440px">
   <div id="team"></div><div id="match"></div>
@@ -167,7 +167,7 @@ function render(){if(!teamKey)return;const t=teams[teamKey]||{};$('#team').textC
  b.textContent=({open:'BUZZ!',buzzed:'BUZZED',ans:'ANSWER!',locked:'LOCKED',pen:'TOO EARLY',idle:'WAIT',wait:'WAIT'})[ph];
  let m='';if(ph==='idle')m=st&&st.match?'Your team is not playing in this match.':'Waiting for the host…';
  else if(ph==='buzzed'){const q=(st.queue||[]),i=q.indexOf(teamKey);m=i<0?'Buzz received…':(st.max&&i>=st.max)?`Position ${i+1} – only the first ${st.max} teams can answer this clue`:`You buzzed – position ${i+1}`}
- else if(ph==='ans')m='Your team has the floor – unmute and answer!';else if(ph==='locked')m='Locked out on this clue.';else if(ph==='pen')m='Too early – wait for the host to finish reading.';else if(ph==='open')m='Buzzers are open';else if(ph==='wait'&&st.answering)m='Another team is answering…';else if(ph==='wait')m='Wait for the host to open the buzzers.';
+ else if(ph==='ans')m=st.ansMsg||'Your team has the floor – unmute and answer!';else if(ph==='locked')m='Locked out on this clue.';else if(ph==='pen')m='Too early – wait for the host to finish reading.';else if(ph==='open')m='Buzzers are open';else if(ph==='wait'&&st.answering)m='Another team is answering…';else if(ph==='wait')m='Wait for the host to open the buzzers.';
  $('#msg').textContent=m;renderOrder();$('#cdot').className='dot'+(connected?' on':'');$('#ctext').textContent=connected?'Connected':'Reconnecting…'}
 function renderOrder(){const o=$('#order');const q=(st&&st.queue)||[];if(!q.length||!st.active){o.innerHTML='';return}
  const mx=st.max||0,lim=mx?mx+3:8;
